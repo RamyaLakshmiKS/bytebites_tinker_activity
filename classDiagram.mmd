@@ -1,0 +1,49 @@
+classDiagram
+    class Customer {
+      +UUID id
+      +string name
+      +string email
+      +List~Order~ purchaseHistory
+      +addOrder(order: Order): void
+      +getTotalSpent(): decimal
+      +hasValidHistory(): bool
+    }
+
+    class FoodItem {
+      +UUID id
+      +string name
+      +decimal price
+      +string category
+      +float popularityRating
+      +matchesCategory(cat: string): bool
+      +updatePrice(newPrice: decimal): void
+      +adjustPopularity(delta: float): void
+    }
+
+    class Menu {
+      +List~FoodItem~ items
+      +datetime lastUpdated
+      +filterByCategory(cat: string): List~FoodItem~
+      +findByName(name: string): FoodItem
+      +addItem(item: FoodItem): void
+      +removeItem(itemId: UUID): bool
+      +sortByPopularity(desc: bool = true): List~FoodItem~
+    }
+
+    class Order {
+      +UUID id
+      +Customer customer
+      +List~FoodItem~ items
+      +datetime createdAt
+      +status: string
+      +addItem(item: FoodItem, qty: int = 1): void
+      +removeItem(itemId: UUID, qty: int = 1): bool
+      +calculateTotal(): decimal
+      +summary(): string
+    }
+
+    %% Relationships
+    Menu "1" o-- "*" FoodItem : contains
+    Customer "1" -- "*" Order : purchaseHistory
+    Order "*" -- "*" FoodItem : includes
+    Order --> Customer : placedBy
